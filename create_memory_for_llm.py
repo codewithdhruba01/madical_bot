@@ -29,4 +29,11 @@ print("Number of text chunks created:", len(text_chunks))
 
 
 # Step 3 : Create Vector Embeddings
+
+def get_embaddings_model():
+    embadding_model= HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+    return embadding_model
+
+embadinng_model = get_embaddings_model()
+
 # STEP 4 : create embeddings in Faiss
