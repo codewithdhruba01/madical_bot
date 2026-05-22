@@ -1,6 +1,7 @@
 from langchain_community.document_loaders import PyPDFLoader, DirectoryLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_community.vectorstores import FAISS
 from langchain_community.embeddings import OpenAIEmbeddings
 
 
@@ -16,7 +17,7 @@ def load_pdfs(data):
 
 
 documents = load_pdfs(data=DATA_PATH)
-print("Number of documents loaded:", len(documents))
+#print("Number of documents loaded:", len(documents))
 
 # STEP 2 : Create Chunks
 def create_chunks(extracted_data):
@@ -25,7 +26,7 @@ def create_chunks(extracted_data):
     return text_chunks
 
 text_chunks = create_chunks(extracted_data=documents)
-print("Number of text chunks created:", len(text_chunks))
+#print("Number of text chunks created:", len(text_chunks))
 
 
 # Step 3 : Create Vector Embeddings
@@ -37,3 +38,7 @@ def get_embaddings_model():
 embadinng_model = get_embaddings_model()
 
 # STEP 4 : create embeddings in Faiss
+
+DB_FAISS_PATH="vectorstore/db_faiss"
+db=FAISS.from_documents(text_chunks, embadinng_model)
+db.save_local(DB_FAISS_PATH)
