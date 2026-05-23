@@ -11,8 +11,7 @@ from langchain_community.vectorstores import FAISS
 
 
 
-#Setup LLM
-
+# Setup LLM
 HF_TOKEN=os.environ.get("HF_TOKEN")
 HUGGINGFACE_REPO_ID="mistralai/Mistral-7B-Instruct-v0.3"
 
@@ -26,8 +25,7 @@ def load_llm(huggingface_repo_id):
     )
     return llm
 
-#Connect LLM with FAISS and create chain
-
+# Connect LLM with FAISS and create chain
 DB_FAISS_PATH = "vectorstore/db_faiss"
 CUSTOM_PROMPT_TEMPLATE = """
 Use the pieces of information provided in the context to answer user's question.
@@ -56,3 +54,8 @@ qa_chain=RetrievalQA.from_chain_type(
     return_source_documents=True,
     chain_type_kwargs={'prompt':set_custom_prompt(CUSTOM_PROMPT_TEMPLATE)}
 )
+
+user_query=input("Write Query Here: ")
+response=qa_chain.invoke({'query': user_query})
+print("RESULT: ", response["result"])
+print("SOURCE DOCUMENTS: ", response["source_documents"])
