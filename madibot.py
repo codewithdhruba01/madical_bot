@@ -78,7 +78,7 @@ def main():
 
                 result = response["result"]
                 source_documents = response["source_documents"]
-                result_to_show = result+str(source_documents)
+                result_to_show = result+"\nSource Documents:\n " + str(source_documents)
 
                 # Here you would call your LLM and get the response
                 # response = "Hi there! I'm Madibot, How can I assist you today?"  # Placeholder response
