@@ -1,4 +1,16 @@
+import os
 import streamlit as st
+
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain.chains import RetrievalQA
+from langchain_community.vectorstores import FAISS
+
+DB_FAISS_PATH="vectorstore/db_faiss"
+@st.cache_resource
+def get_vectorstore():
+    embedding_model=HuggingFaceEmbeddings(model_name='sentence-transformers/all-MiniLM-L6-v2')
+    db=FAISS.load_local(DB_FAISS_PATH, embedding_model, allow_dangerous_deserialization=True)
+    return db
 
 def main():
     st.title("Madibot: Your AI Companion")
