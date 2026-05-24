@@ -44,10 +44,49 @@ def main():
     if prompt:
         st.chat_message("user").markdown(prompt)
         st.session_state.messages.append({"role": "user", "content": prompt})
-        # Here you would call your LLM and get the response
-        response = "Hi there! I'm Madibot, How can I assist you today?"  # Placeholder response
-        st.chat_message("assistant").markdown(response)
-        st.session_state.messages.append({"role": "assistant", "content": response})
+
+
+        CUSTOM_PROMPT_TEMPLATE = """
+                Use the pieces of information provided in the context to answer user's question.
+                If you dont know the answer, just say that you dont know, dont try to make up an answer. 
+                Dont provide anything out of the given context
+
+                Context: {context}
+                Question: {question}
+
+                Start the answer directly. No small talk please.
+                """
+        
+        HUGGINGFACE_REPO_ID="mistralai/Mistral-7B-Instruct-v0.3"
+        HF_TOKEN=os.environ.get("HF_TOKEN")
+
+        try:
+            vectorstore=get_vectorstore()
+            if vectorstore is not None:
+                st.error("Failed to load vectorstore. Please check the path and try again.")
+
+
+                qa_chain=RetrievalQA.from_chain_type( 
+                   llm=load_llm(huggingface_repo_id=HUGGINGFACE_REPO_ID, HF_TOKEN=HF_TOKEN),
+                   chain_type="stuff",
+                   retriever=vectorstore.as_retriever(search_kwargs={'k':3}),
+                   return_source_documents=True,
+                   chain_type_kwargs={'prompt':set_custom_prompt(CUSTOM_PROMPT_TEMPLATE)}
+                )
+
+                response=qa_chain.invoke({'query': prompt})
+
+                result = response["result"]
+                source_documents = response["source_documents"]
+                result_to_show = result+str(source_documents)
+
+                # Here you would call your LLM and get the response
+                # response = "Hi there! I'm Madibot, How can I assist you today?"  # Placeholder response
+                st.chat_message("assistant").markdown(result_to_show)
+                st.session_state.messages.append({"role": "assistant", "content": result_to_show})
+
+        except Exception as e:
+            st.error(f"An error occurred: {str(e)}")
 
 if __name__ == "__main__":    
     main()
